@@ -1,0 +1,14 @@
+Opus Installer is dual-licensed under either of:
+
+- MIT License ([LICENSE-MIT](LICENSE-MIT))
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
+
+at your option.
+
+Scope note:
+- This open-source license covers the Opus Installer source code, Tauri shell,
+  Rust core, packaging scripts, and first-party installer assets in this
+  repository.
+- Runtime assets downloaded during installation (Opus Launcher, Opus Client
+  Runtime, Opus Optim O2, and Minecraft 1.8.9) remain governed by their own
+  licenses and distribution terms.

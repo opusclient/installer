@@ -1,0 +1,83 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Opus Installer",
+  "version": "0.1.0",
+  "identifier": "org.polydevs.opusmc.installer",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1421",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Opus Installer",
+        "width": 400,
+        "height": 492,
+        "resizable": false,
+        "center": true,
+        "incognito": true,
+        "visible": false,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "decorations": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost ws://localhost:1421; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "publisher": "Opus Client",
+    "copyright": "Copyright (c) 2026 Opus Client contributors",
+    "category": "Game",
+    "shortDescription": "Lightweight verified installer for Opus Client",
+    "longDescription": "Opus Installer checks Opus Client release readiness, downloads the signed Slim Launcher from Cloudflare R2, and installs it safely.",
+    "license": "MIT OR Apache-2.0",
+    "licenseFile": "../../LICENSE",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "11.0",
+      "dmg": {
+        "background": "dmg/background.png",
+        "windowSize": {
+          "width": 660,
+          "height": 428
+        },
+        "appPosition": {
+          "x": 175,
+          "y": 186
+        },
+        "applicationFolderPosition": {
+          "x": 485,
+          "y": 186
+        }
+      }
+    },
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "installMode": "currentUser",
+        "displayLanguageSelector": false,
+        "compression": "lzma"
+      }
+    },
+    "linux": {
+      "deb": {
+        "section": "games",
+        "priority": "optional"
+      }
+    }
+  }
+}

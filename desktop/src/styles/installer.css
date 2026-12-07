@@ -1,0 +1,398 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  background: #0c0c0d;
+  color: var(--text);
+  font: 13px/1.45 var(--font-ui);
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+  background: none;
+  font: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-fast),
+    border-color var(--duration-fast),
+    color var(--duration-fast),
+    opacity var(--duration-fast),
+    transform var(--duration-fast);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.installer-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100dvh;
+  padding: 16px 24px 18px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #0c0c0d;
+  color: var(--text);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.waves-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(66% 56% at 72% 20%, rgb(132 198 232 / 18%) 0%, transparent 72%),
+    radial-gradient(60% 50% at 24% 28%, rgb(172 178 236 / 16%) 0%, transparent 74%),
+    rgb(12 12 13);
+}
+
+.waves-canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.installer-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(88% 72% at 50% 42%, rgba(12, 14, 20, 0.18) 0%, rgba(10, 12, 17, 0.72) 100%);
+}
+
+.installer-header,
+.installer-hero,
+.installer-body,
+.installer-footer {
+  position: relative;
+  z-index: 2;
+}
+
+.installer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+}
+
+.installer-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--quiet);
+}
+
+.installer-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--muted);
+}
+
+.installer-close svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+.installer-close:hover {
+  background: var(--ui-control-hover);
+  color: #ffffff;
+}
+
+.installer-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-top: 4px;
+}
+
+.installer-mark-halo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+}
+
+.installer-mark-halo::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(206, 218, 244, 0.16) 0%, transparent 68%);
+  pointer-events: none;
+}
+
+.installer-mark {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.45));
+  -webkit-user-drag: none;
+}
+
+.installer-brand {
+  margin: 14px 0 0;
+  font-family: var(--font-hero-sans);
+  line-height: 1;
+  font-size: 29px;
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.installer-client-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: var(--ui-border-width) solid var(--ui-glass-border);
+  background: rgba(16, 20, 32, 0.48);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ui-text-muted);
+}
+
+.client-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.client-dot.is-verified {
+  background: var(--ok-dot);
+}
+
+.client-dot.is-unavailable,
+.client-dot.is-error {
+  background: var(--danger);
+}
+
+.installer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: auto;
+  padding: 16px 18px 18px;
+  border-radius: 16px;
+  background: rgba(14, 17, 26, 0.56);
+  -webkit-backdrop-filter: var(--ui-glass-filter);
+  backdrop-filter: var(--ui-glass-filter);
+  border: var(--ui-border-width) solid var(--ui-glass-border);
+}
+
+.installer-steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--quiet);
+}
+
+.installer-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.installer-step-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.installer-step.is-active {
+  color: var(--text);
+}
+
+.installer-step.is-active .installer-step-dot {
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(220, 232, 255, 0.7);
+}
+
+.installer-step.is-done {
+  color: var(--ui-text-muted);
+}
+
+.installer-step.is-done .installer-step-dot {
+  background: var(--ok-dot);
+}
+
+.installer-step.is-error {
+  color: var(--danger);
+}
+
+.installer-step.is-error .installer-step-dot {
+  background: var(--danger);
+}
+
+.installer-step-sep {
+  color: rgba(255, 255, 255, 0.2);
+}
+
+.installer-headline-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.installer-headline {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.installer-percent {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-text-muted);
+  flex-shrink: 0;
+}
+
+.installer-track {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.installer-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(188, 208, 240, 0.85), #ffffff);
+  transition: width 220ms var(--ease-effect);
+}
+
+.installer-track.is-indeterminate .installer-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 38%;
+  animation: installer-sweep 1.35s var(--ease-effect) infinite;
+}
+
+.installer-track.is-error .installer-fill {
+  width: 100%;
+  animation: none;
+  background: var(--danger);
+}
+
+.installer-detail {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--muted);
+  min-height: 33px;
+}
+
+.installer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.installer-btn {
+  flex: 1;
+  min-height: 33px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  font-weight: 560;
+  border: var(--ui-border-width) solid var(--ui-control-border);
+  background: var(--ui-control-fill);
+  color: var(--text);
+}
+
+.installer-btn:hover:not(:disabled) {
+  background: var(--ui-control-hover);
+  border-color: var(--ui-control-border-hover);
+}
+
+.installer-btn.is-primary {
+  background: rgba(235, 240, 250, 0.92);
+  border-color: rgba(255, 255, 255, 0.5);
+  color: var(--ink);
+}
+
+.installer-btn.is-primary:hover:not(:disabled) {
+  background: #ffffff;
+}
+
+.installer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding-inline: 2px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--quiet);
+}
+
+@keyframes installer-sweep {
+  0% {
+    left: -38%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .installer-track.is-indeterminate .installer-fill {
+    animation: none;
+    left: 0;
+    width: 100%;
+    opacity: 0.45;
+  }
+}

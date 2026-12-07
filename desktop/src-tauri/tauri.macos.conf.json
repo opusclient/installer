@@ -1,0 +1,19 @@
+{
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Opus Installer",
+        "width": 400,
+        "height": 492,
+        "resizable": false,
+        "center": true,
+        "incognito": true,
+        "visible": false,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "decorations": true
+      }
+    ]
+  }
+}

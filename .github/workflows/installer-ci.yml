@@ -1,0 +1,41 @@
+name: Opus Installer CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15, windows-2022]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.92.0'
+      - name: Linux system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - name: Install frontend dependencies
+        run: npm ci --prefix desktop
+      - name: Frontend typecheck, test, and build
+        run: |
+          npm --prefix desktop run check
+          npm --prefix desktop test
+          npm --prefix desktop run build
+      - name: Script tests
+        run: node --test scripts/tests/*.test.mjs
+      - name: Rust tests
+        run: cargo test --workspace --locked

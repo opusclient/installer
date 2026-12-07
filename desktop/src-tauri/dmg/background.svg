@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="400" viewBox="0 0 660 400" fill="none">
+  <title>Opus Client macOS Installer Background</title>
+  <defs>
+    <radialGradient id="sky-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(515 72) rotate(135) scale(340 240)">
+      <stop stop-color="#84C6E8" stop-opacity="0.18"/>
+      <stop offset="0.65" stop-color="#84C6E8" stop-opacity="0.04"/>
+      <stop offset="1" stop-color="#0C0C0D" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lilac-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(148 92) rotate(35) scale(310 220)">
+      <stop stop-color="#ACB2EC" stop-opacity="0.16"/>
+      <stop offset="0.65" stop-color="#ACB2EC" stop-opacity="0.03"/>
+      <stop offset="1" stop-color="#0C0C0D" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="rose-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(330 330) scale(260 150)">
+      <stop stop-color="#E0C4E2" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#0C0C0D" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="card-fill" x1="56" y1="104" x2="604" y2="308" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#131824" stop-opacity="0.66"/>
+      <stop offset="0.5" stop-color="#0F131D" stop-opacity="0.54"/>
+      <stop offset="1" stop-color="#111622" stop-opacity="0.66"/>
+    </linearGradient>
+    <linearGradient id="card-stroke" x1="56" y1="104" x2="604" y2="308" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="0.5" stop-color="#DCE3FA" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.14"/>
+    </linearGradient>
+    <linearGradient id="arrow-shaft" x1="278" y1="186" x2="378" y2="186" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8E99AD" stop-opacity="0.12"/>
+      <stop offset="0.55" stop-color="#DCE3FA" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#F4F6FA" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="return-colour" gradientUnits="userSpaceOnUse" x1="16" y1="236" x2="236" y2="20">
+      <stop stop-color="#293247"/>
+      <stop offset=".32" stop-color="#4B5871"/>
+      <stop offset=".51" stop-color="#737494"/>
+      <stop offset=".69" stop-color="#39475E"/>
+      <stop offset="1" stop-color="#283449"/>
+    </linearGradient>
+    <linearGradient id="blue-colour" gradientUnits="userSpaceOnUse" x1="18" y1="228" x2="232" y2="28">
+      <stop stop-color="#536580"/>
+      <stop offset=".16" stop-color="#7AA6C9"/>
+      <stop offset=".29" stop-color="#91C5DE"/>
+      <stop offset=".39" stop-color="#C9C3EE"/>
+      <stop offset=".45" stop-color="#F4E4F8"/>
+      <stop offset=".50" stop-color="#BECDED"/>
+      <stop offset=".59" stop-color="#779ABC"/>
+      <stop offset=".70" stop-color="#ADA7D9"/>
+      <stop offset=".77" stop-color="#E9C1DA"/>
+      <stop offset=".82" stop-color="#D2E5F5"/>
+      <stop offset=".88" stop-color="#7A9EC4"/>
+      <stop offset="1" stop-color="#62748F"/>
+    </linearGradient>
+    <linearGradient id="silver-colour" gradientUnits="userSpaceOnUse" x1="15" y1="32" x2="241" y2="231">
+      <stop stop-color="#91A2BE"/>
+      <stop offset=".16" stop-color="#CCD8EE"/>
+      <stop offset=".30" stop-color="#EDE8FC"/>
+      <stop offset=".39" stop-color="#C3B1E3"/>
+      <stop offset=".46" stop-color="#B2C2DA"/>
+      <stop offset=".53" stop-color="#F5EDFC"/>
+      <stop offset=".60" stop-color="#EAC7DE"/>
+      <stop offset=".67" stop-color="#BDCADE"/>
+      <stop offset=".76" stop-color="#DDE7F5"/>
+      <stop offset=".86" stop-color="#9AABC5"/>
+      <stop offset="1" stop-color="#71849F"/>
+    </linearGradient>
+    <clipPath id="woven-o" clip-rule="evenodd">
+      <path clip-rule="evenodd" d="M128 20C188 20 240 67 240 128C240 188 190 236 128 236C64 236 14 188 14 128C14 68 64 20 128 20ZM140 64C120 71 102 81 89 94C77 111 73 132 79 150C83 161 95 175 113 191C130 185 148 181 163 173C175 162 181 144 178 125C176 101 159 79 140 64Z"/>
+    </clipPath>
+  </defs>
+
+  <rect width="660" height="400" fill="#0C0C0D"/>
+  <rect width="660" height="400" fill="url(#sky-glow)"/>
+  <rect width="660" height="400" fill="url(#lilac-glow)"/>
+  <rect width="660" height="400" fill="url(#rose-glow)"/>
+
+  <g opacity="0.18" stroke="#FFFFFF" stroke-width="0.5">
+    <line x1="0" y1="84" x2="660" y2="84" stroke-opacity="0.22"/>
+    <line x1="0" y1="322" x2="660" y2="322" stroke-opacity="0.16"/>
+  </g>
+
+  <g transform="translate(261 28)">
+    <g transform="translate(0 1) scale(0.112)" clip-path="url(#woven-o)">
+      <path fill="url(#return-colour)" d="M0 0H256V256H0Z"/>
+      <path d="M49 56C80 38 111 42 140 64C120 72 101 81 89 94C57 133 23 153 30 173C16 157 10 141 14 123C16 96 25 73 49 56Z" fill="url(#blue-colour)"/>
+      <path d="M216 65C244 101 249 150 227 177C214 202 194 222 158 231C146 221 129 210 113 191C134 185 154 179 172 172C198 155 228 132 216 65Z" fill="url(#blue-colour)"/>
+      <path d="M49 56C68 27 98 15 128 20C162 19 193 36 206 54C210 111 195 145 172 172C182 143 177 119 164 97C157 83 149 73 140 64C106 36 79 37 49 56Z" fill="url(#silver-colour)"/>
+      <path d="M89 94C73 122 54 149 58 181C65 207 82 222 104 233C136 244 184 234 217 203C184 235 147 224 113 191C96 176 84 162 79 150C73 132 77 111 89 94Z" fill="url(#silver-colour)"/>
+    </g>
+    <text x="36" y="21" fill="#F2F3F8" fill-opacity="0.92" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="300" letter-spacing="-0.3">Opus Installer</text>
+  </g>
+  <text x="330" y="69" text-anchor="middle" fill="#8E99AD" fill-opacity="0.86" font-family="SF Mono, Menlo, Monaco, monospace" font-size="9.5" letter-spacing="1.8">WEB BOOTSTRAPPER · R2 VERIFIED</text>
+
+  <rect x="56" y="100" width="548" height="204" rx="24" fill="url(#card-fill)" stroke="url(#card-stroke)" stroke-width="1"/>
+
+  <rect x="111" y="122" width="128" height="128" rx="28" fill="#FFFFFF" fill-opacity="0.024" stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="1"/>
+  <rect x="421" y="122" width="128" height="128" rx="28" fill="#FFFFFF" fill-opacity="0.024" stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="1"/>
+
+  <g>
+    <rect x="272" y="168" width="116" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.035" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="1"/>
+    <path d="M294 186H364" stroke="url(#arrow-shaft)" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M357 179.5L364.5 186L357 192.5" stroke="#F4F6FA" stroke-opacity="0.9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <text x="330" y="348" text-anchor="middle" fill="#D0D5E0" fill-opacity="0.88" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="400">Open Opus Installer or drag to Applications</text>
+  <text x="330" y="369" text-anchor="middle" fill="#7D889C" fill-opacity="0.9" font-family="SF Mono, Menlo, Monaco, monospace" font-size="9.5" letter-spacing="0.9">Checks Client · Downloads signed Launcher from R2</text>
+</svg>

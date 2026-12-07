@@ -1,0 +1,54 @@
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans/latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("/fonts/inter/latin-300.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono/latin-400.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: dark;
+  --font-ui: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --font-hero-sans: "Inter", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --text: #f2f3f8;
+  --muted: #a8b2c4;
+  --ui-text-muted: #d0d5e0;
+  --quiet: #8e99ad;
+  --accent: #e0e4ee;
+  --ink: #14171d;
+  --danger: #e4a3a6;
+  --ok-dot: #a3c1aa;
+  --ui-border-width: 1px;
+  --ui-control-fill: rgba(255, 255, 255, 0.055);
+  --ui-control-hover: rgba(255, 255, 255, 0.105);
+  --ui-control-border: rgba(255, 255, 255, 0.085);
+  --ui-control-border-hover: rgba(255, 255, 255, 0.18);
+  --ui-glass-border: rgba(255, 255, 255, 0.09);
+  --ui-glass-filter: blur(20px) saturate(118%);
+  --duration-fast: 150ms;
+  --ease-effect: cubic-bezier(0.34, 0.8, 0.34, 1);
+}
+
+@media (-webkit-min-device-pixel-ratio: 1.5), (min-resolution: 1.5dppx) {
+  :root {
+    --ui-border-width: 0.5px;
+    --ui-control-border: rgba(255, 255, 255, 0.12);
+    --ui-control-border-hover: rgba(255, 255, 255, 0.22);
+    --ui-glass-border: rgba(255, 255, 255, 0.12);
+  }
+}

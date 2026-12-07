@@ -1,0 +1,38 @@
+[package]
+name = "opus-installer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+name = "opus_installer"
+crate-type = ["lib", "cdylib", "staticlib"]
+
+[[bin]]
+name = "opus-installer"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build.workspace = true
+
+[dependencies]
+base64.workspace = true
+flate2.workspace = true
+minisign-verify.workspace = true
+reqwest.workspace = true
+ring.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tar.workspace = true
+tauri.workspace = true
+tempfile.workspace = true
+url.workspace = true
+zip.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSWindow", "NSButton", "NSControl", "NSView", "NSResponder"] }
+
+[dev-dependencies]
+tauri = { workspace = true, features = ["test"] }

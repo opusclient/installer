@@ -1,0 +1,15 @@
+/target/
+/release/
+.env
+.env.*
+!.env.example
+release.env
+*.publication.json
+/desktop/node_modules/
+/desktop/dist/
+/desktop/src-tauri/target/
+/.idea/
+/.vscode/
+/.DS_Store
+*.dmg
+*.sha256
