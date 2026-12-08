@@ -16,13 +16,14 @@ const scriptsDir = dirname(fileURLToPath(import.meta.url));
 const installerRoot = resolve(scriptsDir, "..");
 
 function printUsage() {
-  console.log(`Usage: node scripts/publish-launcher-r2.mjs --bundle <Opus Client.app> --version <semver> --feed-base-url <https://updates.opusclient.com/launcher> [options]
+  console.log(`Usage: node scripts/publish-launcher-r2.mjs --bundle <Opus Client.app> --version <semver> --feed-base-url <https://...> [options]
 
 Options:
   --bundle <path>          Verified Slim Opus Client.app (or Windows/Linux archive dir)
   --version <semver>       Launcher SemVer (e.g. 0.1.0)
   --target <id>            Platform target key (default: host target, e.g. darwin-aarch64)
   --feed-base-url <url>    Public static HTTPS origin/prefix hosting latest.json and packages
+  --bucket <name>          Public R2 bucket for Launcher (or OPUS_R2_LAUNCHER_BUCKET in release.env)
   --out-dir <dir>          Output directory for .app.tar.gz, .sig, and latest.json
   --key-file <path>        Tauri updater minisign private key (default: ~/.opus-signing/launcher-updater.key)
   --config <path>          Private R2 profile (default: ~/.config/opus/release.env)
@@ -83,6 +84,21 @@ export function loadLiteralProfile(profilePath) {
     out[key] = val;
   }
   return out;
+}
+
+export function normalizeSignatureBase64(rawSig) {
+  const trimmed = rawSig.trim();
+  if (!trimmed) {
+    throw new Error("Launcher updater signature is empty");
+  }
+  if (trimmed.startsWith("untrusted comment:")) {
+    return Buffer.from(`${trimmed}\n`, "utf8").toString("base64");
+  }
+  const decoded = Buffer.from(trimmed, "base64").toString("utf8");
+  if (!decoded.startsWith("untrusted comment:")) {
+    throw new Error("Launcher updater signature must be a minisign signature or base64 envelope");
+  }
+  return trimmed;
 }
 
 export function buildLauncherFeedManifest({
@@ -227,12 +243,18 @@ async function main() {
     throw new Error(`Launcher updater private key not found: ${keyFile}`);
   }
   if (!existsSync(sigPath)) {
-    const signArgs = [tauriBin, "signer", "sign", "-f", keyFile, archivePath];
-    execFileSync(process.execPath, signArgs, { stdio: "inherit" });
+    const signArgs = [tauriBin, "signer", "sign", "-f", keyFile, "--app-version", version, archivePath];
+    execFileSync(process.execPath, signArgs, {
+      stdio: ["ignore", "ignore", "inherit"],
+      env: {
+        ...process.env,
+        TAURI_SIGNING_PRIVATE_KEY_PASSWORD: process.env.TAURI_SIGNING_PRIVATE_KEY_PASSWORD ?? "",
+      },
+    });
   }
 
-  const rawSig = readFileSync(sigPath, "utf8").trim();
-  const sigB64 = Buffer.from(rawSig, "utf8").toString("base64");
+  const rawSig = readFileSync(sigPath, "utf8");
+  const sigB64 = normalizeSignatureBase64(rawSig);
   const sha256 = sha256Hex(readFileSync(archivePath));
   const packageUrl = `${feedBaseUrl}/${version}/${archiveName}`;
 
@@ -257,11 +279,11 @@ async function main() {
   const profilePath = resolve(args.config || join(homedir(), ".config/opus/release.env"));
   const values = { ...loadLiteralProfile(profilePath), ...process.env };
   const accountId = values.OPUS_R2_ACCOUNT_ID;
-  const bucket = values.OPUS_R2_LAUNCHER_BUCKET || values.OPUS_R2_BUCKET;
+  const bucket = args.bucket || values.OPUS_R2_LAUNCHER_BUCKET;
   const accessKeyId = values.OPUS_R2_ACCESS_KEY_ID;
   const secretAccessKey = values.OPUS_R2_SECRET_ACCESS_KEY;
   if (!accountId || !bucket || !accessKeyId || !secretAccessKey) {
-    throw new Error("Missing R2 upload credentials in release.env or environment");
+    throw new Error("Missing R2 launcher bucket or credentials (set OPUS_R2_LAUNCHER_BUCKET / --bucket and R2 keys)");
   }
 
   const prefix = baseParsed.pathname.replace(/^\/+|\/+$/g, "");

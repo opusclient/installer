@@ -37,11 +37,15 @@ if [[ -z "${OPUS_RELEASE_SIGNING_PUBLIC_KEY:-}" ]]; then
 fi
 
 if [[ -z "${OPUS_LAUNCHER_UPDATER_PUBLIC_KEY:-}" ]]; then
-  updater_pub_file="${HOME}/.opus-signing/launcher-updater.pub"
-  if [[ -f "${updater_pub_file}" && ! -L "${updater_pub_file}" ]]; then
-    OPUS_LAUNCHER_UPDATER_PUBLIC_KEY="$(<"${updater_pub_file}")"
-    export OPUS_LAUNCHER_UPDATER_PUBLIC_KEY
-  fi
+  for updater_pub_file in \
+    "${HOME}/.opus-signing/launcher-updater.pub" \
+    "${HOME}/.opus-signing/launcher-updater.key.pub"; do
+    if [[ -f "${updater_pub_file}" && ! -L "${updater_pub_file}" ]]; then
+      OPUS_LAUNCHER_UPDATER_PUBLIC_KEY="$(<"${updater_pub_file}")"
+      export OPUS_LAUNCHER_UPDATER_PUBLIC_KEY
+      break
+    fi
+  done
 fi
 
 export OPUS_DEFAULT_BACKEND_URL="${OPUS_DEFAULT_BACKEND_URL:-https://api.opusclient.com}"
