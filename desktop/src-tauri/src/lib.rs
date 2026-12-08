@@ -446,4 +446,59 @@ mod tests {
         assert!(coord.begin());
         assert!(!coord.begin());
     }
+
+    #[test]
+    #[ignore = "hits live https://dl.opusclient.com and https://api.opusclient.com"]
+    fn live_r2_feed_and_backend_client_check_verify_and_stage_isolated() {
+        let feed_url = std::env::var("OPUS_LAUNCHER_FEED_URL")
+            .expect("OPUS_LAUNCHER_FEED_URL required for live test");
+        let updater_key = std::env::var("OPUS_LAUNCHER_UPDATER_PUBLIC_KEY")
+            .expect("OPUS_LAUNCHER_UPDATER_PUBLIC_KEY required for live test");
+        let client_key_b64 = std::env::var("OPUS_RELEASE_SIGNING_PUBLIC_KEY")
+            .expect("OPUS_RELEASE_SIGNING_PUBLIC_KEY required for live test");
+        let backend_url = std::env::var("OPUS_BACKEND_URL")
+            .unwrap_or_else(|_| "https://api.opusclient.com".to_owned());
+
+        let feed_cfg =
+            r2_launcher::parse_configuration(Some(&updater_key), Some(&feed_url), false).unwrap();
+        let target = current_updater_target().unwrap();
+        let client_origin = client_check::parse_backend_origin(&backend_url, false).unwrap();
+        let client_key = client_check::decode_ed25519_public_key(&client_key_b64).unwrap();
+        let client_platform = current_client_platform().unwrap();
+
+        let (client_outcome, pkg, is_zip) = tauri::async_runtime::block_on(async {
+            let client_outcome =
+                check_latest_client_release(&client_origin, &client_key, client_platform)
+                    .await
+                    .unwrap();
+            let (manifest, artifact, dl_url) = fetch_launcher_manifest(&feed_cfg, target, false)
+                .await
+                .unwrap();
+            let is_zip = dl_url.path().ends_with(".zip");
+            let pkg =
+                download_and_verify_launcher(&feed_cfg, &manifest, &artifact, &dl_url, |_, _| {})
+                    .await
+                    .unwrap();
+            (client_outcome, pkg, is_zip)
+        });
+
+        assert!(
+            matches!(
+                client_outcome,
+                ClientCheckOutcome::Verified { .. } | ClientCheckOutcome::Pending(_)
+            ),
+            "Unexpected live client check outcome: {client_outcome:?}"
+        );
+
+        let isolated = tempfile::TempDir::new().unwrap();
+        let paths = InstallPaths {
+            destination: isolated.path().join("Applications/Opus Client.app"),
+            legacy_destination: Some(isolated.path().join("Applications/Opus Launcher.app")),
+            backup_root: isolated.path().join("Trash"),
+        };
+        perform_atomic_install(&pkg.bytes, is_zip, &paths, &pkg.version).unwrap();
+        let installed = inspect_installed_launcher(&paths);
+        assert!(installed.installed);
+        assert_eq!(installed.version.as_deref(), Some(pkg.version.as_str()));
+    }
 }

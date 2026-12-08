@@ -27,6 +27,7 @@ Options:
   --out-dir <dir>          Output directory for .app.tar.gz, .sig, and latest.json
   --key-file <path>        Tauri updater minisign private key (default: ~/.opus-signing/launcher-updater.key)
   --config <path>          Private R2 profile (default: ~/.config/opus/release.env)
+  --check-config           Report local field/key presence without printing secrets
   --dry-run                Package, sign, and generate latest.json locally without uploading
   --publish                Explicitly authorize upload of archive + latest.json to R2
   --help                   Show this help`);
@@ -40,7 +41,7 @@ function parseArgs(argv) {
       args.help = true;
       continue;
     }
-    if (token === "--dry-run" || token === "--publish") {
+    if (token === "--dry-run" || token === "--publish" || token === "--check-config") {
       args[token.slice(2)] = true;
       continue;
     }
@@ -164,9 +165,44 @@ function signR2Request({ method, accountId, bucket, objectKey, accessKeyId, secr
   };
 }
 
-async function putObject({ accountId, bucket, objectKey, accessKeyId, secretAccessKey, filePath, contentType, noOverwrite }) {
+async function putObject({
+  accountId,
+  bucket,
+  objectKey,
+  accessKeyId,
+  secretAccessKey,
+  filePath,
+  contentType,
+  cacheControl,
+  noOverwrite,
+}) {
   const bytes = readFileSync(filePath);
   const payloadHash = sha256Hex(bytes);
+
+  if (noOverwrite) {
+    const headReq = signR2Request({
+      method: "HEAD",
+      accountId,
+      bucket,
+      objectKey,
+      accessKeyId,
+      secretAccessKey,
+      payloadHash: sha256Hex(""),
+    });
+    const headRes = await fetch(headReq.url, {
+      method: "HEAD",
+      headers: headReq.headers,
+      redirect: "error",
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (headRes.status === 200) {
+      return { uploaded: false, alreadyPresent: true };
+    }
+    if (headRes.status !== 404) {
+      throw new Error(`R2 HEAD failed for ${objectKey} (HTTP ${headRes.status})`);
+    }
+  }
+
   const req = signR2Request({
     method: "PUT",
     accountId,
@@ -180,6 +216,9 @@ async function putObject({ accountId, bucket, objectKey, accessKeyId, secretAcce
     ...req.headers,
     "Content-Type": contentType,
   };
+  if (cacheControl) {
+    headers["Cache-Control"] = cacheControl;
+  }
   if (noOverwrite) {
     headers["If-None-Match"] = "*";
   }
@@ -195,7 +234,10 @@ async function putObject({ accountId, bucket, objectKey, accessKeyId, secretAcce
     await res.body?.cancel();
     throw new Error(`R2 PUT failed for ${objectKey} (HTTP ${res.status})`);
   }
+  return { uploaded: true, alreadyPresent: false };
 }
+
+let activeSecrets = [];
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
@@ -203,8 +245,30 @@ async function main() {
     printUsage();
     return;
   }
+
+  const profilePath = resolve(args.config || join(homedir(), ".config/opus/release.env"));
+  const profileValues = loadLiteralProfile(profilePath);
+  const values = { ...profileValues, ...process.env };
+  activeSecrets = [values.OPUS_R2_ACCESS_KEY_ID, values.OPUS_R2_SECRET_ACCESS_KEY].filter(Boolean);
+  const keyFile = resolve(args["key-file"] || join(homedir(), ".opus-signing/launcher-updater.key"));
+
+  if (args["check-config"]) {
+    const report = {
+      profileLoaded: existsSync(profilePath),
+      signingKeyPresent: existsSync(keyFile),
+      fields: {
+        OPUS_R2_ACCOUNT_ID: values.OPUS_R2_ACCOUNT_ID ? "present" : "missing",
+        OPUS_R2_LAUNCHER_BUCKET: (args.bucket || values.OPUS_R2_LAUNCHER_BUCKET) ? "present" : "missing",
+        OPUS_R2_ACCESS_KEY_ID: values.OPUS_R2_ACCESS_KEY_ID ? "present" : "missing",
+        OPUS_R2_SECRET_ACCESS_KEY: values.OPUS_R2_SECRET_ACCESS_KEY ? "present" : "missing",
+      },
+    };
+    console.log(JSON.stringify(report, null, 2));
+    return;
+  }
+
   if (!args["dry-run"] && !args.publish) {
-    throw new Error("Specify --dry-run or --publish.");
+    throw new Error("Specify --dry-run, --publish, or --check-config.");
   }
 
   const bundle = resolve(args.bundle || "");
@@ -238,7 +302,6 @@ async function main() {
   }
 
   const tauriBin = join(installerRoot, "desktop/node_modules/@tauri-apps/cli/tauri.js");
-  const keyFile = resolve(args["key-file"] || join(homedir(), ".opus-signing/launcher-updater.key"));
   if (!existsSync(keyFile)) {
     throw new Error(`Launcher updater private key not found: ${keyFile}`);
   }
@@ -276,8 +339,6 @@ async function main() {
     return;
   }
 
-  const profilePath = resolve(args.config || join(homedir(), ".config/opus/release.env"));
-  const values = { ...loadLiteralProfile(profilePath), ...process.env };
   const accountId = values.OPUS_R2_ACCOUNT_ID;
   const bucket = args.bucket || values.OPUS_R2_LAUNCHER_BUCKET;
   const accessKeyId = values.OPUS_R2_ACCESS_KEY_ID;
@@ -288,7 +349,7 @@ async function main() {
 
   const prefix = baseParsed.pathname.replace(/^\/+|\/+$/g, "");
   const objectPrefix = prefix ? `${prefix}/` : "";
-  await putObject({
+  const archivePut = await putObject({
     accountId,
     bucket,
     objectKey: `${objectPrefix}${version}/${archiveName}`,
@@ -296,6 +357,7 @@ async function main() {
     secretAccessKey,
     filePath: archivePath,
     contentType: "application/gzip",
+    cacheControl: "public, max-age=31536000, immutable",
     noOverwrite: true,
   });
   await putObject({
@@ -306,14 +368,33 @@ async function main() {
     secretAccessKey,
     filePath: manifestPath,
     contentType: "application/json",
+    cacheControl: "public, max-age=60, must-revalidate",
     noOverwrite: false,
   });
-  console.log(JSON.stringify({ published: true, version, target, packageUrl, sha256 }, null, 2));
+  console.log(
+    JSON.stringify(
+      {
+        published: true,
+        bucket,
+        version,
+        target,
+        packageUrl,
+        sha256,
+        archiveUploaded: archivePut.uploaded,
+      },
+      null,
+      2,
+    ),
+  );
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((err) => {
-    console.error(err instanceof Error ? err.message : String(err));
+    let message = String(err instanceof Error ? err.message : err);
+    for (const secret of activeSecrets) {
+      message = message.split(secret).join("[redacted]");
+    }
+    console.error(message);
     process.exit(1);
   });
 }
