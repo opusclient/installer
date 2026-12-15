@@ -13,3 +13,11 @@ release.env
 /.DS_Store
 *.dmg
 *.sha256
+
+# Local agent instruction files, not part of the product
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+CURSOR.md
+/.claude/
+.cursor/
