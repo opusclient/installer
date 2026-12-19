@@ -8,7 +8,6 @@ import {
   readFileSync,
   rmSync,
   statSync,
-  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -124,7 +123,6 @@ export function createInstallerDmg({ bundlePath, outputPath, volumeName, signing
     mkdirSync(dirname(resolvedOut), { recursive: true });
 
     execFileSync("ditto", [resolvedBundle, join(stagingDir, appBundleName)], { stdio: "inherit" });
-    symlinkSync("/Applications", join(stagingDir, "Applications"));
 
     const backgroundDir = join(stagingDir, ".background");
     mkdirSync(backgroundDir, { recursive: true });
@@ -196,8 +194,8 @@ export function createInstallerDmg({ bundlePath, outputPath, volumeName, signing
       iconSize: 112,
       textSize: 13,
       appName: appBundleName,
-      appPosition: dmgConfig.appPosition ?? { x: 175, y: 186 },
-      applicationsPosition: dmgConfig.applicationFolderPosition ?? { x: 485, y: 186 },
+      appPosition: dmgConfig.appPosition ?? { x: 330, y: 186 },
+      applicationsPosition: null,
       backgroundAlias,
       hiddenPositions: [
         { name: ".background", x: 1000, y: 1000 },

@@ -361,9 +361,9 @@ export function createDmgDsStore({
   windowHeight = 428,
   iconSize = 112,
   textSize = 13,
-  appName = "Opus Client.app",
-  appPosition = { x: 175, y: 186 },
-  applicationsPosition = { x: 485, y: 186 },
+  appName = "Opus Installer.app",
+  appPosition = { x: 330, y: 186 },
+  applicationsPosition = null,
   backgroundAlias,
   hiddenPositions = [],
 }) {
@@ -408,13 +408,16 @@ export function createDmgDsStore({
     { name: ".", tag: "vSrn", dataType: "long", value: 1 },
     { name: ".", tag: "vstl", dataType: "type", value: "icnv" },
     { name: appName, tag: "Iloc", dataType: "blob", value: encodeIlocBlob(appPosition.x, appPosition.y) },
-    {
+  ];
+
+  if (applicationsPosition) {
+    records.push({
       name: "Applications",
       tag: "Iloc",
       dataType: "blob",
       value: encodeIlocBlob(applicationsPosition.x, applicationsPosition.y),
-    },
-  ];
+    });
+  }
 
   for (const hidden of hiddenPositions) {
     records.push({

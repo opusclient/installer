@@ -49,12 +49,17 @@ if [[ -z "${OPUS_LAUNCHER_UPDATER_PUBLIC_KEY:-}" ]]; then
 fi
 
 export OPUS_DEFAULT_BACKEND_URL="${OPUS_DEFAULT_BACKEND_URL:-https://api.opusclient.com}"
+if [[ -n "${OPUS_LAUNCHER_UPDATER_PUBLIC_KEY:-}" && -z "${OPUS_LAUNCHER_FEED_URL:-}" ]]; then
+  export OPUS_LAUNCHER_FEED_URL="https://dl.opusclient.com/launcher/latest.json"
+fi
 
 cd "${installer_root}/desktop"
 if [[ "$(uname -s)" == "Darwin" ]]; then
   tauri_args=(build --bundles app)
 else
-  tauri_args=(build)
+  # On Windows and Linux, distribute a standalone one-shot bootstrapper binary
+  # rather than an OS installer package that installs "Opus Installer" itself.
+  tauri_args=(build --no-bundle)
 fi
 if [[ -n "${target_triple}" ]]; then
   tauri_args+=(--target "${target_triple}")
