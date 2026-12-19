@@ -132,6 +132,12 @@ pub fn is_safe_relative_path(path: &Path) -> Result<PathBuf, &'static str> {
     Ok(clean)
 }
 
+fn is_apple_double_entry(rel: &Path) -> bool {
+    rel.file_name()
+        .and_then(|name| name.to_str())
+        .is_some_and(|name| name.starts_with("._"))
+}
+
 pub fn extract_tar_gz_safe(bytes: &[u8], dest: &Path) -> Result<(), String> {
     fs::create_dir_all(dest)
         .map_err(|_| "Cannot create extraction staging directory.".to_owned())?;
@@ -194,6 +200,11 @@ pub fn extract_tar_gz_safe(bytes: &[u8], dest: &Path) -> Result<(), String> {
 
         if !kind.is_file() {
             return Err("Unsupported special file type in Launcher archive.".to_owned());
+        }
+        // macOS BSD tar created without COPYFILE_DISABLE=1 emits AppleDouble `._*` sidecar entries
+        // that corrupt signed .app bundles if unpacked as literal files inside Contents/.
+        if is_apple_double_entry(&rel) {
+            continue;
         }
 
         let declared_size = entry.size();
@@ -544,6 +555,8 @@ mod tests {
                 tar.append_data(&mut hdr, rel, body).unwrap();
             };
 
+            add_file(&mut tar, "._Opus Client.app", b"appledouble-root");
+            add_file(&mut tar, "Opus Client.app/Contents/._Info.plist", b"appledouble-plist");
             add_file(
                 &mut tar,
                 "Opus Client.app/Contents/MacOS/opus-launcher",
@@ -581,6 +594,8 @@ mod tests {
         let tmp = TempDir::new().unwrap();
         let bytes = make_tar_gz_bundle(false);
         extract_tar_gz_safe(&bytes, tmp.path()).unwrap();
+        assert!(!tmp.path().join("._Opus Client.app").exists());
+        assert!(!tmp.path().join("Opus Client.app/Contents/._Info.plist").exists());
         let app = find_extracted_macos_app(tmp.path()).unwrap();
         validate_slim_macos_bundle(&app, false).unwrap();
 

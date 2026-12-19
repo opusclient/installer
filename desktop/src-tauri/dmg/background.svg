@@ -89,19 +89,12 @@
     </g>
     <text x="36" y="21" fill="#F2F3F8" fill-opacity="0.92" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="300" letter-spacing="-0.3">Opus Installer</text>
   </g>
-  <text x="330" y="69" text-anchor="middle" fill="#8E99AD" fill-opacity="0.86" font-family="SF Mono, Menlo, Monaco, monospace" font-size="9.5" letter-spacing="1.8">WEB BOOTSTRAPPER · R2 VERIFIED</text>
+  <text x="330" y="69" text-anchor="middle" fill="#8E99AD" fill-opacity="0.86" font-family="SF Mono, Menlo, Monaco, monospace" font-size="9.5" letter-spacing="1.8">ONE-SHOT WEB BOOTSTRAPPER · R2 VERIFIED</text>
 
   <rect x="56" y="100" width="548" height="204" rx="24" fill="url(#card-fill)" stroke="url(#card-stroke)" stroke-width="1"/>
 
-  <rect x="111" y="122" width="128" height="128" rx="28" fill="#FFFFFF" fill-opacity="0.024" stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="1"/>
-  <rect x="421" y="122" width="128" height="128" rx="28" fill="#FFFFFF" fill-opacity="0.024" stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="1"/>
+  <rect x="266" y="122" width="128" height="128" rx="28" fill="#FFFFFF" fill-opacity="0.028" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="1"/>
 
-  <g>
-    <rect x="272" y="168" width="116" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.035" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="1"/>
-    <path d="M294 186H364" stroke="url(#arrow-shaft)" stroke-width="1.8" stroke-linecap="round"/>
-    <path d="M357 179.5L364.5 186L357 192.5" stroke="#F4F6FA" stroke-opacity="0.9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
-
-  <text x="330" y="348" text-anchor="middle" fill="#D0D5E0" fill-opacity="0.88" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="400">Open Opus Installer or drag to Applications</text>
-  <text x="330" y="369" text-anchor="middle" fill="#7D889C" fill-opacity="0.9" font-family="SF Mono, Menlo, Monaco, monospace" font-size="9.5" letter-spacing="0.9">Checks Client · Downloads signed Launcher from R2</text>
+  <text x="330" y="348" text-anchor="middle" fill="#D0D5E0" fill-opacity="0.88" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="400">Double-click Opus Installer to install Opus Client</text>
+  <text x="330" y="369" text-anchor="middle" fill="#7D889C" fill-opacity="0.9" font-family="SF Mono, Menlo, Monaco, monospace" font-size="9.5" letter-spacing="0.9">Do not drag to Applications · Installs Opus Client directly</text>
 </svg>

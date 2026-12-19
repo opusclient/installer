@@ -255,16 +255,28 @@ impl InstallerCoordinator {
         .await;
 
         match install_res {
-            Ok(Ok(())) => self.update(&app, |s| {
-                s.phase = "installed".into();
-                s.step_index = 2;
-                s.headline = format!("Installed Opus Client v{remote_version}");
-                s.detail = format!("Ed25519 + SHA-256 ({sha_prefix}…) verified. Ready to launch.");
-                s.progress = Some(100);
-                s.installed_version = Some(remote_version);
-                s.can_reinstall = true;
-                s.can_launch = true;
-            }),
+            Ok(Ok(())) => {
+                let status = self.update(&app, |s| {
+                    s.phase = "installed".into();
+                    s.step_index = 2;
+                    s.headline = format!("Installed Opus Client v{remote_version}");
+                    s.detail = format!(
+                        "Ed25519 + SHA-256 ({sha_prefix}…) verified. Opening Opus Client…"
+                    );
+                    s.progress = Some(100);
+                    s.installed_version = Some(remote_version);
+                    s.can_reinstall = true;
+                    s.can_launch = true;
+                });
+                let _ = tauri::async_runtime::spawn_blocking(|| {
+                    std::thread::sleep(std::time::Duration::from_millis(550));
+                })
+                .await;
+                if launch_installed_app(&paths).is_ok() {
+                    app.exit(0);
+                }
+                status
+            }
             Ok(Err(err)) => self.fail(&app, 2, "Installation failed", &err),
             Err(_) => self.fail(
                 &app,
@@ -396,9 +408,11 @@ async fn start_install(
 }
 
 #[tauri::command]
-fn launch_installed_launcher() -> Result<(), String> {
+fn launch_installed_launcher(app: AppHandle) -> Result<(), String> {
     let paths = default_install_paths()?;
-    launch_installed_app(&paths)
+    launch_installed_app(&paths)?;
+    app.exit(0);
+    Ok(())
 }
 
 pub fn run() {

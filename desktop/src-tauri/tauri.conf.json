@@ -31,12 +31,12 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": ["app"],
     "publisher": "Opus Client",
     "copyright": "Copyright (c) 2026 Opus Client contributors",
     "category": "Game",
-    "shortDescription": "Lightweight verified installer for Opus Client",
-    "longDescription": "Opus Installer checks Opus Client release readiness, downloads the signed Slim Launcher from Cloudflare R2, and installs it safely.",
+    "shortDescription": "One-shot web bootstrapper for Opus Client",
+    "longDescription": "Opus Installer checks Opus Client release readiness, downloads the signed Slim Opus Client Launcher from Cloudflare R2, installs it, and opens Opus Client.",
     "license": "MIT OR Apache-2.0",
     "licenseFile": "../../LICENSE",
     "icon": [
@@ -55,28 +55,9 @@
           "height": 428
         },
         "appPosition": {
-          "x": 175,
-          "y": 186
-        },
-        "applicationFolderPosition": {
-          "x": 485,
+          "x": 330,
           "y": 186
         }
-      }
-    },
-    "windows": {
-      "nsis": {
-        "installerIcon": "icons/icon.ico",
-        "uninstallerIcon": "icons/icon.ico",
-        "installMode": "currentUser",
-        "displayLanguageSelector": false,
-        "compression": "lzma"
-      }
-    },
-    "linux": {
-      "deb": {
-        "section": "games",
-        "priority": "optional"
       }
     }
   }
