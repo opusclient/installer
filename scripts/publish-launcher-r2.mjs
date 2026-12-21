@@ -93,7 +93,11 @@ export function loadLiteralProfile(profilePath) {
 }
 
 export function buildTarCreateArgs({ bundlePath, archivePath, platform = process.platform }) {
-  const baseArgs = ["-C", dirname(bundlePath), "-czf", archivePath, basename(bundlePath)];
+  const entryName = basename(bundlePath);
+  if (!entryName || entryName.startsWith("-")) {
+    throw new Error("Refusing to archive bundle whose directory name starts with '-'");
+  }
+  const baseArgs = ["-C", dirname(bundlePath), "-czf", archivePath, "--", entryName];
   if (platform === "darwin") {
     return ["--no-mac-metadata", "--no-xattrs", "--no-fflags", ...baseArgs];
   }

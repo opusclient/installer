@@ -63,6 +63,11 @@ test("buildTarCreateArgs strips macOS AppleDouble and xattrs on darwin only", ()
     platform: "linux",
   });
   assert.equal(linuxArgs.includes("--no-mac-metadata"), false);
+  assert.equal(macArgs.includes("--"), true);
+  assert.throws(
+    () => buildTarCreateArgs({ bundlePath: "/tmp/-evil.app", archivePath: "/tmp/out.app.tar.gz", platform: "darwin" }),
+    /starts with '-'/,
+  );
 });
 
 function buildTarEntryBlock(name, content = Buffer.alloc(0)) {
