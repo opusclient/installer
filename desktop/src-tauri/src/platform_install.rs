@@ -265,25 +265,34 @@ pub fn extract_zip_safe(bytes: &[u8], dest: &Path) -> Result<(), String> {
                 .map_err(|_| "Failed creating directory from zip archive.".to_owned())?;
             continue;
         }
-        let size = entry.size();
-        if size > MAX_SINGLE_FILE_BYTES {
+        let declared_size = entry.size();
+        if declared_size > MAX_SINGLE_FILE_BYTES {
             return Err("Zip entry exceeds single-file size limit.".to_owned());
         }
-        total_bytes = total_bytes
-            .checked_add(size)
-            .filter(|t| *t <= MAX_EXTRACTED_BYTES)
+        let remaining_total = MAX_EXTRACTED_BYTES
+            .checked_sub(total_bytes)
             .ok_or_else(|| "Extracted zip exceeds maximum total size.".to_owned())?;
+        let entry_limit = remaining_total.min(MAX_SINGLE_FILE_BYTES);
         if let Some(parent) = target.parent() {
             fs::create_dir_all(parent)
                 .map_err(|_| "Failed creating zip parent directory.".to_owned())?;
         }
         let mut out = File::create(&target)
             .map_err(|_| "Failed creating file from zip archive.".to_owned())?;
-        let copied = io::copy(&mut entry.take(MAX_SINGLE_FILE_BYTES + 1), &mut out)
+        let copied = io::copy(&mut entry.take(entry_limit.saturating_add(1)), &mut out)
             .map_err(|_| "Failed writing extracted zip file.".to_owned())?;
-        if copied > MAX_SINGLE_FILE_BYTES {
-            return Err("Zip entry exceeded stream bound.".to_owned());
+        if copied > MAX_SINGLE_FILE_BYTES || copied > remaining_total {
+            let _ = fs::remove_file(&target);
+            return Err("Extracted zip exceeded maximum size limit.".to_owned());
         }
+        if copied != declared_size {
+            let _ = fs::remove_file(&target);
+            return Err("Zip entry uncompressed size does not match archive metadata.".to_owned());
+        }
+        total_bytes = total_bytes
+            .checked_add(copied)
+            .filter(|t| *t <= MAX_EXTRACTED_BYTES)
+            .ok_or_else(|| "Extracted zip exceeds maximum total size.".to_owned())?;
     }
     Ok(())
 }
