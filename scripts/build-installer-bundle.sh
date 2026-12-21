@@ -48,6 +48,15 @@ if [[ -z "${OPUS_LAUNCHER_UPDATER_PUBLIC_KEY:-}" ]]; then
   done
 fi
 
+if [[ -z "${OPUS_RELEASE_SIGNING_PUBLIC_KEY:-}" ]]; then
+  echo "Refusing Installer release build without OPUS_RELEASE_SIGNING_PUBLIC_KEY." >&2
+  exit 2
+fi
+if [[ -z "${OPUS_LAUNCHER_UPDATER_PUBLIC_KEY:-}" ]]; then
+  echo "Refusing Installer release build without OPUS_LAUNCHER_UPDATER_PUBLIC_KEY." >&2
+  exit 2
+fi
+
 export OPUS_DEFAULT_BACKEND_URL="${OPUS_DEFAULT_BACKEND_URL:-https://api.opusclient.com}"
 if [[ -n "${OPUS_LAUNCHER_UPDATER_PUBLIC_KEY:-}" && -z "${OPUS_LAUNCHER_FEED_URL:-}" ]]; then
   export OPUS_LAUNCHER_FEED_URL="https://dl.opusclient.com/launcher/latest.json"

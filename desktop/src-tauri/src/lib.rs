@@ -186,6 +186,19 @@ impl InstallerCoordinator {
             s.launcher_version = Some(remote_version.clone());
         });
 
+        if let Some(current_version) = installed.version.as_deref() {
+            if installed.installed && r2_launcher::is_version_downgrade(current_version, &remote_version) {
+                return self.fail(
+                    &app,
+                    0,
+                    "Refusing Launcher downgrade",
+                    &format!(
+                        "Feed offered Launcher v{remote_version}, which is older than installed v{current_version}."
+                    ),
+                );
+            }
+        }
+
         if !force_reinstall
             && installed.installed
             && installed.version.as_deref() == Some(remote_version.as_str())
@@ -289,6 +302,9 @@ impl InstallerCoordinator {
 
     async fn check_client_stage(&self, app: &AppHandle) -> Result<(), String> {
         let Some(pubkey) = client_check::resolve_client_public_key() else {
+            if !cfg!(debug_assertions) {
+                return Err("Client release signing public key is missing in this build.".to_owned());
+            }
             self.update(app, |s| {
                 s.client_status = "unconfigured".into();
                 s.client_label = "Client key unconfigured in build".into();

@@ -168,7 +168,7 @@ pub fn verify_launcher_bytes(
 ) -> Result<String, String> {
     let signature = decode_minisign_signature(signature_raw)?;
     public_key
-        .verify(bytes, &signature, true)
+        .verify(bytes, &signature, false)
         .map_err(|_| "Launcher package signature verification failed".to_owned())?;
 
     verify_signed_version(signature.trusted_comment(), announced_version)?;
@@ -197,6 +197,63 @@ fn verify_signed_version(trusted_comment: &str, announced_version: &str) -> Resu
         }
     }
     Err("Signature is missing trusted version metadata".to_owned())
+}
+
+pub fn is_version_downgrade(installed: &str, remote: &str) -> bool {
+    match (parse_semver(installed), parse_semver(remote)) {
+        (Some(cur), Some(cand)) => compare_semver(&cand, &cur) == std::cmp::Ordering::Less,
+        _ => false,
+    }
+}
+
+fn parse_semver(raw: &str) -> Option<(u64, u64, u64, Option<String>)> {
+    let trimmed = raw.trim().trim_start_matches('v');
+    let without_build = trimmed.split('+').next()?;
+    let (core, pre) = match without_build.split_once('-') {
+        Some((c, p)) if !p.is_empty() => (c, Some(p.to_owned())),
+        Some(_) => return None,
+        None => (without_build, None),
+    };
+    let mut parts = core.split('.');
+    let major = parts.next()?.parse::<u64>().ok()?;
+    let minor = parts.next()?.parse::<u64>().ok()?;
+    let patch = parts.next()?.parse::<u64>().ok()?;
+    if parts.next().is_some() {
+        return None;
+    }
+    Some((major, minor, patch, pre))
+}
+
+fn compare_semver(
+    a: &(u64, u64, u64, Option<String>),
+    b: &(u64, u64, u64, Option<String>),
+) -> std::cmp::Ordering {
+    match (a.0, a.1, a.2).cmp(&(b.0, b.1, b.2)) {
+        std::cmp::Ordering::Equal => match (&a.3, &b.3) {
+            (None, None) => std::cmp::Ordering::Equal,
+            (None, Some(_)) => std::cmp::Ordering::Greater,
+            (Some(_), None) => std::cmp::Ordering::Less,
+            (Some(ap), Some(bp)) => {
+                let mut ai = ap.split('.');
+                let mut bi = bp.split('.');
+                loop {
+                    match (ai.next(), bi.next()) {
+                        (None, None) => return std::cmp::Ordering::Equal,
+                        (None, Some(_)) => return std::cmp::Ordering::Less,
+                        (Some(_), None) => return std::cmp::Ordering::Greater,
+                        (Some(x), Some(y)) if x == y => continue,
+                        (Some(x), Some(y)) => match (x.parse::<u64>(), y.parse::<u64>()) {
+                            (Ok(xn), Ok(yn)) => return xn.cmp(&yn),
+                            (Ok(_), Err(_)) => return std::cmp::Ordering::Less,
+                            (Err(_), Ok(_)) => return std::cmp::Ordering::Greater,
+                            (Err(_), Err(_)) => return x.cmp(y),
+                        },
+                    }
+                }
+            }
+        },
+        other => other,
+    }
 }
 
 pub fn hex_sha256(bytes: &[u8]) -> String {
@@ -475,5 +532,15 @@ mod tests {
 
         assert_eq!(pkg.version, "2.0.0");
         assert_eq!(pkg.bytes, b"test");
+    }
+
+    #[test]
+    fn detects_semver_launcher_downgrades() {
+        assert!(is_version_downgrade("0.1.6", "0.1.5"));
+        assert!(is_version_downgrade("v1.0.0", "1.0.0-beta.1"));
+        assert!(is_version_downgrade("1.0.0-beta.2", "1.0.0-beta.1"));
+        assert!(!is_version_downgrade("0.1.5", "0.1.6"));
+        assert!(!is_version_downgrade("0.1.6", "0.1.6"));
+        assert!(!is_version_downgrade("1.0.0-beta.1", "1.0.0"));
     }
 }
