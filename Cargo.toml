@@ -25,4 +25,4 @@ tauri = "2.13.0"
 tauri-build = "2.6.3"
 tempfile = "3.24.0"
 url = "2.5.7"
-zip = { version = "8.1.0", default-features = false, features = ["deflate"] }
+zip = { version = "9.0.5", default-features = false, features = ["deflate"] }
