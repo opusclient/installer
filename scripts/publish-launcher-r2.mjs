@@ -542,7 +542,7 @@ async function main() {
   const latestKey = `${objectPrefix}latest.json`;
   const latestR2 = signR2Request({ method: "GET", accountId, bucket, objectKey: latestKey,
     accessKeyId, secretAccessKey, payloadHash: sha256Hex("") });
-  const before = await fetch(latestR2.url, { headers: latestR2.headers,
+  const before = await fetch(latestR2.url, { headers: { ...latestR2.headers, "Accept-Encoding": "identity" },
     redirect: "error", signal: AbortSignal.timeout(30_000) });
   let condition;
   if (before.ok) {
@@ -575,7 +575,7 @@ async function main() {
       verifyUpdaterSignature(previousDigest.digest(), publicKey, currentEntry.signature, current.version);
     }
     const etag = before.headers.get("etag");
-    if (!etag) throw new Error("Cannot safely replace Launcher feed without its R2 ETag");
+    if (!etag || etag.startsWith("W/")) throw new Error("Cannot safely replace Launcher feed without a strong R2 ETag");
     condition = { "If-Match": etag };
   } else if (before.status === 404) {
     await before.body?.cancel();
